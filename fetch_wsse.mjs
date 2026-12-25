@@ -102,7 +102,7 @@ async function pobierzStrone(url, stationName) {
     const html = await res.text();
     return parsujHtmlGovPl(html, stationName);
   } catch (err) {
-    console.log(`Błąd dla ${url}: ${err.message}`);
+    console.log(`Błąd dla ${url}: ${err.message} | przyczyna: ${err.cause?.code || err.cause?.message || 'brak'}`);
     return [];
   }
 }
