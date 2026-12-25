@@ -1,0 +1,33 @@
+name: Aktualizacja WSSE JSON
+
+on:
+  schedule:
+    # Uruchamianie co 6 godzin (o 00:15, 06:15, 12:15, 18:15 UTC)
+    - cron: '15 */6 * * *'
+  workflow_dispatch: # pozwala uruchomić ręcznie jednym kliknięciem
+
+permissions:
+  contents: write # potrzebne, żeby zapisać plik wsse_news.json w repozytorium
+
+jobs:
+  update-wsse:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobierz repozytorium
+        uses: actions/checkout@v4
+
+      - name: Ustaw Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Pobierz dane z WSSE
+        run: node fetch_wsse.mjs
+
+      - name: Zapisz i wyślij plik JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add wsse_news.json
+          git diff --staged --quiet || git commit -m "Aktualizacja WSSE $(date +'%Y-%m-%d %H:%M')"
+          git push
